@@ -30,3 +30,4 @@ public class Camion extends Vehiculo {
                 + "\nToneladas de carga: " + toneladasCarga;
     }
 }
+//Hola mundo
