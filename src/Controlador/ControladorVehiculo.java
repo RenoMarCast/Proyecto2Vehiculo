@@ -52,27 +52,8 @@ public class ControladorVehiculo {
             placa = vista.pedirPlaca();
         }
         nuevo.setPlaca(placa);
-
-        boolean correcto;
-        do {
-            try {
-                nuevo.setMarca(vista.pedirMarca());
-                correcto = true;
-            } catch (IllegalArgumentException e) {
-                vista.mostrarError(e.getMessage());
-                correcto = false;
-            }
-        } while (!correcto);
-
-        do {
-            try {
-                nuevo.setKilometraje(vista.pedirKilometraje());
-                correcto = true;
-            } catch (IllegalArgumentException e) {
-                vista.mostrarError(e.getMessage());
-                correcto = false;
-            }
-        } while (!correcto);
+        nuevo.setMarca(vista.pedirMarca());
+        nuevo.setKilometraje(vista.pedirKilometraje());
 
         if (nuevo instanceof Camion) {
             ((Camion) nuevo).setToneladasCarga(vista.pedirToneladas());

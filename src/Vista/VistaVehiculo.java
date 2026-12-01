@@ -1,68 +1,59 @@
 package Vista;
 
-import javax.swing.JOptionPane;
+import Vista.TJOption;
 
+// VISTA - solo pide y muestra datos, sin reglas del negocio
 public class VistaVehiculo {
 
     public String mostrarMenu() {
-        String[] opciones = {"Registrar camión", "Registrar furgoneta",
-                "Buscar vehículo", "Eliminar vehículo", "Listar todos", "Salir"};
-        Object opcion = JOptionPane.showInputDialog(null, "Elige una opción:",
-                "Menú", JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
-        return opcion == null ? "Salir" : opcion.toString();
+        return TJOption.listaDesplegable(
+                "Registrar camión,Registrar furgoneta,Buscar vehículo,"
+                        + "Eliminar vehículo,Listar todos,Salir");
     }
 
-    private String pedirTexto(String mensaje) {
-        String texto = JOptionPane.showInputDialog(mensaje);
-        return texto == null ? "" : texto.trim();
-    }
-
+    // La diapositiva pide la validación de placa en la vista
     public boolean validarPlaca(String placa) {
-        return placa != null && placa.matches("[A-Z]{3}-\\d{3,4}");
+        String L = "[A-HJ-NPR-Z]"; // sin I, O, Q, Ñ
+        return placa.matches(L + "{2}-\\d{4}-" + L)          // AA-0001-A
+                || placa.matches(L + "{2}-\\d{4,5}")         // AA-0001 / AA-00001
+                || placa.matches("\\d-" + L + "{3}-\\d{2}" + L); // 1-ABC-12D
     }
 
     public String pedirPlaca() {
-        String placa = pedirTexto("Placa (ej. ABC-123):").toUpperCase();
-        while (!validarPlaca(placa)) {
-            mostrarError("Placa no válida.");
-            placa = pedirTexto("Placa (ej. ABC-123):").toUpperCase();
+        while (true) {
+            String placa = TJOption.leerString("Placa (ej. AA-0001-A)").toUpperCase();
+            if (validarPlaca(placa)) {
+                return placa;
+            }
+            TJOption.imprimeError("Placa no válida.");
         }
-        return placa;
     }
 
     public String pedirMarca() {
-        return pedirTexto("Marca:");
+        return TJOption.leerNombre("Marca");
     }
 
     public double pedirKilometraje() {
-        try {
-            return Double.parseDouble(pedirTexto("Kilometraje:"));
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Escribe un número válido.");
-        }
+        return TJOption.leerDoubleRango("Kilometraje", 0, 1000000);
     }
 
     public double pedirToneladas() {
-        Double[] lista = {3.5, 7.5, 12.0, 18.0};
-        Object opcion;
+        String res;
         do {
-            opcion = JOptionPane.showInputDialog(null, "Toneladas de carga:",
-                    "Camión", JOptionPane.QUESTION_MESSAGE, null, lista, lista[0]);
-        } while (opcion == null);
-        return (Double) opcion;
+            res = TJOption.listaDesplegable("3.5,7.5,12,18");
+        } while (res.equals("Salir")); // cerrar la ventana no cuenta como elección
+        return Double.parseDouble(res);
     }
 
     public boolean pedirRefrigerada() {
-        return JOptionPane.showConfirmDialog(null, "¿Es refrigerada?",
-                "Furgoneta", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+        return TJOption.siNo("¿Es refrigerada?") == 0; // 0 = Sí
     }
 
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(null, mensaje);
+        TJOption.imprimirDatos(mensaje);
     }
 
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(null, mensaje, "Error",
-                JOptionPane.ERROR_MESSAGE);
+        TJOption.imprimeError(mensaje);
     }
 }
